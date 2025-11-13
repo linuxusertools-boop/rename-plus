@@ -1,0 +1,2616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rename.plus - Professional File Renaming Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #5865f2;
+            --primary-dark: #4752c4;
+            --primary-light: rgba(88, 101, 242, 0.1);
+            --secondary: #57f287;
+            --secondary-dark: #48d16a;
+            --danger: #ed4245;
+            --danger-dark: #c03537;
+            --warning: #faa81a;
+            --warning-dark: #e59415;
+            --dark: #1e1f2a;
+            --darker: #171821;
+            --darkest: #0f1015;
+            --text: #ffffff;
+            --text-muted: #a0a5b5;
+            --text-dim: #7a7f8f;
+            --border: rgba(255, 255, 255, 0.1);
+            --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-medium: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.3);
+            --gradient: linear-gradient(135deg, var(--primary) 0%, #9b59b6 100%);
+        }
+
+        body {
+            background: var(--dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(88, 101, 242, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(87, 242, 135, 0.1) 0%, transparent 20%);
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            margin: 0 auto;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header Styles */
+        .header {
+            background: rgba(30, 31, 42, 0.95);
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            gap: 20px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: all var(--transition-medium);
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+            filter: brightness(1.2);
+        }
+
+        .logo-icon {
+            font-size: 28px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Video in Header */
+        .header-video-container {
+            width: 100%;
+            height: 200px;
+            border-radius: 0;
+            overflow: hidden;
+            position: relative;
+            background: var(--darkest);
+            border: none;
+            box-shadow: none;
+            margin-top: 0;
+            transition: all var(--transition-medium);
+        }
+
+        .header-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.7;
+            transition: all var(--transition-medium);
+        }
+
+        .header-video-container:hover .header-video {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(0deg, 
+                rgba(23, 24, 33, 0.8) 0%, 
+                transparent 30%, 
+                transparent 70%, 
+                rgba(23, 24, 33, 0.8) 100%);
+            pointer-events: none;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 30px;
+        }
+
+        .video-text {
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            max-width: 80%;
+            line-height: 1.4;
+        }
+
+        .video-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--text-muted);
+            font-size: 12px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--darkest);
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+
+        .user-info:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all var(--transition-medium);
+        }
+
+        .user-info:hover .user-avatar {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .username {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .admin-btn {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-medium);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid transparent;
+        }
+
+        .admin-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(88, 101, 242, 0.4);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            padding: 30px 20px;
+            animation: fadeInUp 0.8s ease-out 0.3s forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        /* Card Styles */
+        .card {
+            background: rgba(30, 31, 42, 0.8);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: all var(--transition-medium);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(88, 101, 242, 0.05) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity var(--transition-medium);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(88, 101, 242, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            font-size: 24px;
+            width: 48px;
+            height: 48px;
+            background: var(--primary-light);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-medium);
+        }
+
+        .card:hover .card-icon {
+            transform: scale(1.1) rotate(5deg);
+            background: var(--gradient);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .card-description {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        /* Input Groups */
+        .input-group {
+            margin-bottom: 20px;
+            animation: slideInRight 0.5s ease-out forwards;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .input-group:nth-child(1) { animation-delay: 0.4s; }
+        .input-group:nth-child(2) { animation-delay: 0.5s; }
+        .input-group:nth-child(3) { animation-delay: 0.6s; }
+
+        @keyframes slideInRight {
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 14px;
+            transition: color var(--transition-fast);
+        }
+
+        .input-group:focus-within .input-label {
+            color: var(--primary);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--darkest);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 14px;
+            transition: all var(--transition-fast);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(88, 101, 242, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* File Upload */
+        .file-upload {
+            border: 3px dashed var(--border);
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-medium);
+            background: var(--darkest);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .file-upload::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--primary-light), transparent);
+            transition: left var(--transition-slow);
+        }
+
+        .file-upload:hover::before {
+            left: 100%;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: rgba(88, 101, 242, 0.05);
+            transform: scale(1.02);
+        }
+
+        .file-upload.drag-over {
+            border-color: var(--secondary);
+            background: rgba(87, 242, 135, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.7;
+            transition: all var(--transition-medium);
+        }
+
+        .file-upload:hover .upload-icon {
+            transform: scale(1.2) translateY(-5px);
+            opacity: 1;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* Options Grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            background: var(--darkest);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .option-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .option-item input {
+            accent-color: var(--primary);
+            transform: scale(1.2);
+            transition: transform var(--transition-fast);
+        }
+
+        .option-item:hover input {
+            transform: scale(1.3);
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            font-size: 14px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(88, 101, 242, 0.4);
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: black;
+        }
+
+        .btn-success:hover {
+            background: var(--secondary-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(87, 242, 135, 0.4);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(237, 66, 69, 0.4);
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+        }
+
+        .btn-whatsapp:hover {
+            background: #128C7E;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .quick-action-btn {
+            padding: 12px;
+            background: var(--darkest);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 12px;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+
+        .quick-action-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Results Section */
+        .results {
+            display: none;
+            margin-top: 24px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--darkest);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all var(--transition-medium);
+            border: 1px solid transparent;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .result-item {
+            padding: 16px;
+            border-radius: 8px;
+            background: var(--darkest);
+            border-left: 4px solid var(--primary);
+            transition: all var(--transition-fast);
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .result-item:hover {
+            transform: translateX(4px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .result-item.success {
+            border-left-color: var(--secondary);
+        }
+
+        .result-item.error {
+            border-left-color: var(--danger);
+        }
+
+        .result-item.warning {
+            border-left-color: var(--warning);
+        }
+
+        /* Download Section */
+        .download-section {
+            text-align: center;
+            padding: 30px;
+            background: var(--darkest);
+            border-radius: 16px;
+            margin-top: 24px;
+            display: none;
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 8px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--text-muted);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(15, 16, 21, 0.8);
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            color: var(--text-dim);
+            font-size: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--dark);
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(88, 101, 242, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(87, 242, 135, 0.15) 0%, transparent 50%);
+        }
+
+        .login-box {
+            background: rgba(30, 31, 42, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: loginSlideUp 0.8s ease-out 0.2s forwards;
+            backdrop-filter: blur(10px);
+            z-index: 2;
+        }
+
+        @keyframes loginSlideUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 20px;
+            background: var(--darkest);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 14px;
+            transition: all var(--transition-fast);
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(88, 101, 242, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--gradient);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-medium);
+            margin-bottom: 12px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(88, 101, 242, 0.4);
+        }
+
+        .access-btn {
+            width: 100%;
+            padding: 16px;
+            background: #25D366;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-medium);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .access-btn:hover {
+            background: #128C7E;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4);
+        }
+
+        .demo-info {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--secondary);
+            color: black;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: var(--danger);
+            color: white;
+        }
+
+        .notification.warning {
+            background: var(--warning);
+            color: black;
+        }
+
+        /* File List */
+        .file-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 12px;
+            display: none;
+            background: var(--darkest);
+        }
+
+        .file-item {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-family: monospace;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all var(--transition-fast);
+        }
+
+        .file-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            padding-left: 8px;
+            border-radius: 4px;
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: rgba(30, 31, 42, 0.95);
+            border-radius: 16px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color var(--transition-fast);
+        }
+
+        .close-modal:hover {
+            color: var(--text);
+        }
+
+        .user-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .form-row .input-field {
+            flex: 1;
+        }
+
+        .user-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--darkest);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all var(--transition-fast);
+        }
+
+        .user-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(4px);
+        }
+
+        .user-detail {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+        }
+
+        .user-expiry {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .header-video-container {
+                height: 150px;
+            }
+            
+            .video-text {
+                font-size: 18px;
+                padding-bottom: 20px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-video-container {
+                height: 120px;
+            }
+            
+            .video-text {
+                font-size: 16px;
+                padding-bottom: 15px;
+            }
+            
+            .logo {
+                font-size: 20px;
+            }
+            
+            .user-info {
+                padding: 6px 12px;
+            }
+        }
+
+        /* Advanced Options */
+        .advanced-options {
+            margin: 20px 0;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .advanced-header {
+            background: var(--darkest);
+            padding: 16px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all var(--transition-fast);
+        }
+
+        .advanced-header:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .advanced-content {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all var(--transition-medium);
+        }
+
+        .advanced-content.open {
+            padding: 20px;
+            max-height: 500px;
+        }
+
+        .option-group {
+            margin-bottom: 16px;
+        }
+
+        .option-group-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .option-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .option-row label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .option-row input[type="number"] {
+            width: 80px;
+            padding: 8px;
+            background: var(--darkest);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+        }
+
+        .pattern-examples {
+            background: var(--darkest);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .pattern-examples code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin: 0 2px;
+            font-family: monospace;
+        }
+
+        /* Music Control Styles */
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .music-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all var(--transition-medium);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .music-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 8px 20px rgba(88, 101, 242, 0.6);
+        }
+
+        .music-btn.playing {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Music notification */
+        .music-notification {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 12px;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: var(--shadow);
+            max-width: 200px;
+        }
+
+        .music-notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Backsound untuk web -->
+    <audio id="backgroundMusic" loop preload="auto">
+        <source src="https://github.com/linuxusertools-boop/Backsound/raw/refs/heads/main/Backsound%20epic%20pembangkit%20semangat%20(no%20copyright)%20%20%23backsound%20-%20Ayah%20Addien.mp3" type="audio/mp3">
+    </audio>
+
+    <!-- Music Control Button -->
+    <div class="music-control" id="musicControl">
+        <button class="music-btn" onclick="toggleBackgroundMusic()">
+            <span id="musicIcon">🔊</span>
+        </button>
+    </div>
+
+    <!-- Music Notification -->
+    <div class="music-notification" id="musicNotification">
+        <span>Background music started!</span>
+    </div>
+
+    <!-- Audio elements for button sounds -->
+    <audio id="clickSound1" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/269/269-preview.mp3" type="audio/mp3">
+    </audio>
+    <audio id="clickSound2" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/250/250-preview.mp3" type="audio/mp3">
+    </audio>
+    <audio id="clickSound3" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/257/257-preview.mp3" type="audio/mp3">
+    </audio>
+    <audio id="clickSound4" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/249/249-preview.mp3" type="audio/mp3">
+    </audio>
+    <audio id="clickSound5" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/251/251-preview.mp3" type="audio/mp3">
+    </audio>
+    <audio id="hoverSound1" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/252/252-preview.mp3" type="audio/mp3">
+    </audio>
+    <audio id="hoverSound2" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/253/253-preview.mp3" type="audio/mp3">
+    </audio>
+    <audio id="successSound" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/257/257-preview.mp3" type="audio/mp3">
+    </audio>
+    <audio id="errorSound" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/249/249-preview.mp3" type="audio/mp3">
+    </audio>
+    <audio id="uiSound1" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/258/258-preview.mp3" type="audio/mp3">
+    </audio>
+    <audio id="uiSound2" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/259/259-preview.mp3" type="audio/mp3">
+    </audio>
+    <audio id="uiSound3" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/260/260-preview.mp3" type="audio/mp3">
+    </audio>
+    <audio id="uiSound4" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/261/261-preview.mp3" type="audio/mp3">
+    </audio>
+    <audio id="uiSound5" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/262/262-preview.mp3" type="audio/mp3">
+    </audio>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <span>Operation completed successfully!</span>
+    </div>
+
+    <!-- User Management Modal -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">👥 User Management</h2>
+                <button class="close-modal" onclick="closeUserModal()">×</button>
+            </div>
+            <div class="user-form">
+                <div class="form-row">
+                    <input type="text" class="input-field" id="newUsername" placeholder="Username">
+                    <input type="password" class="input-field" id="newPassword" placeholder="Password">
+                </div>
+                <div class="form-row">
+                    <select class="input-field" id="userDuration">
+                        <option value="1">1 Month</option>
+                        <option value="2">2 Months</option>
+                        <option value="3">3 Months</option>
+                        <option value="4">4 Months</option>
+                        <option value="5">5 Months</option>
+                        <option value="Infinity">Unlimited</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="createNewUser()">Create User</button>
+                </div>
+            </div>
+            <div class="user-list" id="userList">
+                <!-- User list will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-box">
+            <h1 class="login-title">⌬ rename.plus</h1>
+            <input type="text" class="login-input" id="username" placeholder="Username">
+            <input type="password" class="login-input" id="password" placeholder="Password">
+            <button class="login-btn" onclick="login()">Login to Dashboard</button>
+            <button class="access-btn" onclick="requestAccess()">
+                <span>Minta Akses Login</span>
+            </button>
+            <div class="demo-info">
+                <div>⌬ rename.plus © 2025 • kev.store project ⌬</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="mainApp" style="display: none;">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">
+                        <span class="logo-icon">⌬</span>
+                        <span>⌬ rename.plus</span>
+                    </div>
+                </div>
+
+                <div class="header-controls">
+                    <button class="admin-btn" id="adminBtn" onclick="openUserModal()" style="display: none;">
+                        👥 Manage Users
+                    </button>
+                    <div class="user-info" onclick="logout()">
+                        <div class="user-avatar" id="userAvatar">k</div>
+                        <div class="user-details">
+                            <div class="username" id="usernameDisplay">Kevin Admin</div>
+                            <div class="user-role" id="userRole">Administrator</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Video Section -->
+        <div class="header-video-container">
+            <div class="video-loading" id="headerVideoLoading">Loading video...</div>
+            <video class="header-video" id="headerVideo" muted loop playsinline>
+                <source src="https://github.com/linuxusertools-boop/Backsound/raw/refs/heads/main/FPV%20Drone%20Flight%20through%20Beautiful%20Iceland%20Canyon%20-%20Joshua%20Turner%20(360p,%20h264).mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <div class="video-overlay">
+                <div class="video-text">Professional File Renaming Tool - Advanced ZIP Processing</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Rename Tool Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">↺</div>
+                        <div class="card-title">Rename Tool</div>
+                    </div>
+                    <div class="card-description">
+                        Rename files and folders in ZIP archives with advanced options and GitHub link protection.
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Text to Replace</label>
+                        <input type="text" class="input-field" id="oldText" placeholder="Enter text to replace...">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Replacement Text</label>
+                        <input type="text" class="input-field" id="newText" placeholder="Enter replacement text...">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Upload ZIP File</label>
+                        <div class="file-upload" id="dropZone">
+                            <div class="upload-icon">📦</div>
+                            <h3>Click or Drop ZIP File Here</h3>
+                            <p>Upload a ZIP file containing files and folders to rename</p>
+                            <input type="file" class="file-input" id="fileInput" accept=".zip,.rar,.7z">
+                        </div>
+                    </div>
+                    
+                    <div id="fileInfo" style="display: none;">
+                        <label class="input-label">Files in Archive</label>
+                        <div id="fileList" class="file-list"></div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Rename Options</label>
+                        <div class="options-grid">
+                            <div class="option-item">
+                                <input type="checkbox" id="renameFiles" checked>
+                                <label for="renameFiles">Rename Files</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="renameFolders" checked>
+                                <label for="renameFolders">Rename Folders</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="renameContent" checked>
+                                <label for="renameContent">Rename Content</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="caseSensitive" checked>
+                                <label for="caseSensitive">Case Sensitive</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="protectGitHub" checked>
+                                <label for="protectGitHub">Protect GitHub Links</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Options -->
+                    <div class="advanced-options">
+                        <div class="advanced-header" onclick="toggleAdvancedOptions()">
+                            <span>⚙️ Advanced Options</span>
+                            <span id="advancedArrow">▼</span>
+                        </div>
+                        <div class="advanced-content" id="advancedContent">
+                            <div class="option-group">
+                                <div class="option-group-title">File Name Pattern</div>
+                                <div class="option-row">
+                                    <input type="checkbox" id="usePattern" onchange="togglePatternOptions()">
+                                    <label for="usePattern">Use custom naming pattern</label>
+                                </div>
+                                <div class="option-row" id="patternOptions" style="display: none;">
+                                    <input type="text" class="input-field" id="namePattern" placeholder="Pattern: file_{num}_{date}">
+                                    <div class="pattern-examples">
+                                        Available variables: <code>{num}</code> <code>{date}</code> <code>{time}</code> <code>{original}</code>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="option-group">
+                                <div class="option-group-title">Content Processing</div>
+                                <div class="option-row">
+                                    <input type="checkbox" id="processTextFiles" checked>
+                                    <label for="processTextFiles">Process text files (.txt, .md, .js, .html, etc.)</label>
+                                </div>
+                                <div class="option-row">
+                                    <input type="checkbox" id="processCodeFiles" checked>
+                                    <label for="processCodeFiles">Process code files (.js, .py, .java, .cpp, etc.)</label>
+                                </div>
+                                <div class="option-row">
+                                    <input type="checkbox" id="processConfigFiles" checked>
+                                    <label for="processConfigFiles">Process config files (.json, .xml, .yml, .env)</label>
+                                </div>
+                            </div>
+                            
+                            <div class="option-group">
+                                <div class="option-group-title">Safety Options</div>
+                                <div class="option-row">
+                                    <input type="checkbox" id="backupOriginal" checked>
+                                    <label for="backupOriginal">Create backup of original files</label>
+                                </div>
+                                <div class="option-row">
+                                    <input type="checkbox" id="skipBinary" checked>
+                                    <label for="skipBinary">Skip binary files (images, executables)</label>
+                                </div>
+                                <div class="option-row">
+                                    <input type="number" id="maxFileSize" value="10" min="1" max="100">
+                                    <label for="maxFileSize">Max file size to process (MB)</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-actions">
+                        <button class="quick-action-btn" onclick="fillExample()">Fill Example</button>
+                        <button class="quick-action-btn" onclick="clearAll()">Clear All</button>
+                        <button class="quick-action-btn" onclick="showHelp()">Help Guide</button>
+                    </div>
+                    
+                    <button class="btn btn-primary btn-full" id="processBtn" onclick="processZipFile()">
+                        <span>➭ Process ZIP File</span>
+                    </button>
+                    
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>Processing ZIP file and its contents<span class="typing-indicator"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></span></p>
+                    </div>
+                </div>
+
+                <!-- Results Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">𖤳</div>
+                        <div class="card-title">Processing Results</div>
+                    </div>
+                    <div class="card-description">
+                        View detailed results of your file renaming operation with statistics and file changes.
+                    </div>
+                    
+                    <div class="results" id="results">
+                        <div class="stats" id="stats"></div>
+                        
+                        <div class="result-items" id="resultsContent"></div>
+                    </div>
+                    
+                    <div class="download-section" id="downloadSection">
+                        <h3>⇲ Download Result</h3>
+                        <p>Your files have been successfully processed and are ready for download.</p>
+                        <button class="btn btn-success btn-full" onclick="downloadProcessedZip()" style="margin-top: 16px;">
+                            <span>📦 Download Renamed ZIP</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Tools Section -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">𖡶</div>
+                    <div class="card-title">Quick Tools</div>
+                </div>
+                <div class="card-description">
+                    Access additional tools and utilities for advanced file management operations.
+                </div>
+                
+                <div class="quick-actions">
+                    <button class="quick-action-btn" onclick="showNotification('Batch Rename tool activated!', 'success')">Batch Rename</button>
+                    <button class="quick-action-btn" onclick="showNotification('Content Replace tool activated!', 'success')">Content Replace</button>
+                    <button class="quick-action-btn" onclick="showNotification('File Organizer activated!', 'success')">File Organizer</button>
+                    <button class="quick-action-btn" onclick="showNotification('Duplicate Finder activated!', 'success')">Duplicate Finder</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <span>⌬ rename.plus © 2025 • kev.store project ⌬</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+        // Background music variables
+        let backgroundMusic = null;
+        let isMusicPlaying = false;
+        let musicInitialized = false;
+
+        // Initialize background music
+        function initializeBackgroundMusic() {
+            backgroundMusic = document.getElementById('backgroundMusic');
+            const musicControl = document.getElementById('musicControl');
+            
+            if (!backgroundMusic) {
+                console.log('Background music element not found');
+                return;
+            }
+            
+            // Set volume (adjust as needed)
+            backgroundMusic.volume = 0.3;
+            
+            // Show music control
+            musicControl.style.display = 'block';
+            
+            // Try to play music automatically
+            playBackgroundMusic();
+            
+            // Handle music ended event
+            backgroundMusic.addEventListener('ended', function() {
+                // Loop the music
+                backgroundMusic.currentTime = 0;
+                backgroundMusic.play().catch(e => console.log('Music loop failed:', e));
+            });
+            
+            // Handle music errors
+            backgroundMusic.addEventListener('error', function(e) {
+                console.error('Background music error:', e);
+                showMusicNotification('Failed to load background music', 'error');
+            });
+            
+            // Handle music loading
+            backgroundMusic.addEventListener('canplaythrough', function() {
+                console.log('Background music loaded and ready to play');
+            });
+        }
+
+        // Play background music
+        function playBackgroundMusic() {
+            if (!backgroundMusic) return;
+            
+            const playPromise = backgroundMusic.play();
+            
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    isMusicPlaying = true;
+                    musicInitialized = true;
+                    updateMusicButton();
+                    showMusicNotification('Background music started!', 'success');
+                    console.log('Background music playing successfully');
+                }).catch(error => {
+                    console.log('Background music autoplay failed:', error);
+                    showMusicNotification('Click the music button to play background music', 'warning');
+                    
+                    // Add click event to play music manually
+                    document.addEventListener('click', function startMusicOnInteraction() {
+                        if (!musicInitialized) {
+                            backgroundMusic.play().then(() => {
+                                isMusicPlaying = true;
+                                musicInitialized = true;
+                                updateMusicButton();
+                                showMusicNotification('Background music started!', 'success');
+                                console.log('Background music started manually');
+                            }).catch(e => {
+                                console.log('Manual play also failed:', e);
+                            });
+                            document.removeEventListener('click', startMusicOnInteraction);
+                        }
+                    });
+                });
+            }
+        }
+
+        // Toggle background music
+        function toggleBackgroundMusic() {
+            if (!backgroundMusic) return;
+            
+            if (isMusicPlaying) {
+                backgroundMusic.pause();
+                isMusicPlaying = false;
+                showMusicNotification('Music paused', 'warning');
+            } else {
+                backgroundMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    showMusicNotification('Music resumed', 'success');
+                }).catch(error => {
+                    console.log('Failed to resume music:', error);
+                    showMusicNotification('Failed to play music', 'error');
+                });
+            }
+            
+            updateMusicButton();
+        }
+
+        // Update music button appearance
+        function updateMusicButton() {
+            const musicIcon = document.getElementById('musicIcon');
+            const musicBtn = document.querySelector('.music-btn');
+            
+            if (isMusicPlaying) {
+                musicIcon.textContent = '🔊';
+                musicBtn.classList.add('playing');
+            } else {
+                musicIcon.textContent = '🔇';
+                musicBtn.classList.remove('playing');
+            }
+        }
+
+        // Show music notification
+        function showMusicNotification(message, type = 'success') {
+            const notification = document.getElementById('musicNotification');
+            notification.innerHTML = `<span>${message}</span>`;
+            notification.className = 'music-notification';
+            
+            if (type === 'success') {
+                notification.style.background = 'var(--secondary)';
+                notification.style.color = 'black';
+            } else if (type === 'error') {
+                notification.style.background = 'var(--danger)';
+                notification.style.color = 'white';
+            } else if (type === 'warning') {
+                notification.style.background = 'var(--warning)';
+                notification.style.color = 'black';
+            }
+            
+            notification.classList.add('show');
+            
+            // Auto hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // User data and authentication
+        let users = JSON.parse(localStorage.getItem('renamePlusUsers')) || {
+            'kevin@admin': {
+                password: 'bayardulubaruitudong123',
+                role: 'admin',
+                displayName: 'Kevin Admin',
+                expiry: 'Infinity'
+            },
+            'regular@user': {
+                password: 'password123',
+                role: 'user',
+                displayName: 'Regular User',
+                expiry: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+            }
+        };
+        
+        let currentUser = null;
+        let zip = null;
+        let originalZipFile = null;
+        let processedZip = null;
+        
+        // Audio elements
+        const clickSounds = [
+            document.getElementById('clickSound1'),
+            document.getElementById('clickSound2'),
+            document.getElementById('clickSound3'),
+            document.getElementById('clickSound4'),
+            document.getElementById('clickSound5')
+        ];
+        
+        const hoverSounds = [
+            document.getElementById('hoverSound1'),
+            document.getElementById('hoverSound2')
+        ];
+        
+        const uiSounds = [
+            document.getElementById('uiSound1'),
+            document.getElementById('uiSound2'),
+            document.getElementById('uiSound3'),
+            document.getElementById('uiSound4'),
+            document.getElementById('uiSound5')
+        ];
+        
+        const successSound = document.getElementById('successSound');
+        const errorSound = document.getElementById('errorSound');
+        
+        // Sound functions
+        function playRandomClickSound() {
+            const randomIndex = Math.floor(Math.random() * clickSounds.length);
+            const sound = clickSounds[randomIndex];
+            sound.currentTime = 0;
+            sound.volume = 0.3;
+            sound.play().catch(e => console.log("Audio play failed:", e));
+        }
+        
+        function playRandomHoverSound() {
+            const randomIndex = Math.floor(Math.random() * hoverSounds.length);
+            const sound = hoverSounds[randomIndex];
+            sound.currentTime = 0;
+            sound.volume = 0.15;
+            sound.play().catch(e => console.log("Audio play failed:", e));
+        }
+        
+        function playRandomUISound() {
+            const randomIndex = Math.floor(Math.random() * uiSounds.length);
+            const sound = uiSounds[randomIndex];
+            sound.currentTime = 0;
+            sound.volume = 0.2;
+            sound.play().catch(e => console.log("Audio play failed:", e));
+        }
+        
+        function playSuccessSound() {
+            successSound.currentTime = 0;
+            successSound.volume = 0.4;
+            successSound.play().catch(e => console.log("Audio play failed:", e));
+        }
+        
+        function playErrorSound() {
+            errorSound.currentTime = 0;
+            errorSound.volume = 0.4;
+            errorSound.play().catch(e => console.log("Audio play failed:", e));
+        }
+        
+        // Add sound effects to all buttons
+        function initializeButtonSounds() {
+            const buttons = document.querySelectorAll('button, .btn, .quick-action-btn, .admin-btn, .login-btn, .access-btn');
+            
+            buttons.forEach(button => {
+                // Click sound
+                button.addEventListener('click', function() {
+                    playRandomClickSound();
+                });
+                
+                // Hover sound
+                button.addEventListener('mouseenter', function() {
+                    playRandomHoverSound();
+                });
+            });
+            
+            // Add sound to file upload area
+            const fileUpload = document.getElementById('dropZone');
+            if (fileUpload) {
+                fileUpload.addEventListener('click', playRandomClickSound);
+                fileUpload.addEventListener('mouseenter', playRandomHoverSound);
+            }
+            
+            // Add sound to user info area
+            const userInfo = document.querySelector('.user-info');
+            if (userInfo) {
+                userInfo.addEventListener('click', playRandomClickSound);
+                userInfo.addEventListener('mouseenter', playRandomHoverSound);
+            }
+            
+            // Add sound to input fields on focus
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    playRandomUISound();
+                });
+            });
+            
+            // Add sound to checkboxes and radio buttons
+            const checkboxes = document.querySelectorAll('input[type="checkbox"], input[type="radio"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        playRandomUISound();
+                    }
+                });
+            });
+        }
+        
+        // Save users to localStorage
+        function saveUsers() {
+            localStorage.setItem('renamePlusUsers', JSON.stringify(users));
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.innerHTML = `<span>${message}</span>`;
+            notification.className = 'notification';
+            
+            if (type === 'success') {
+                notification.style.background = 'var(--secondary)';
+                notification.style.color = 'black';
+                playSuccessSound();
+            } else if (type === 'error') {
+                notification.style.background = 'var(--danger)';
+                notification.style.color = 'white';
+                notification.classList.add('error');
+                playErrorSound();
+            } else if (type === 'warning') {
+                notification.style.background = 'var(--warning)';
+                notification.style.color = 'black';
+                notification.classList.add('warning');
+                playRandomClickSound();
+            }
+            
+            notification.classList.add('show');
+            
+            // Auto hide after 4 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+        
+        // Request Access function - opens WhatsApp
+        function requestAccess() {
+            const phoneNumber = '+628999864414';
+            const message = 'maaf kak, apakah paket untuk web rename.plus masih ada ya kak';
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+            
+            // Open WhatsApp in new tab
+            window.open(whatsappUrl, '_blank');
+            
+            // Show notification
+            showNotification('Membuka WhatsApp... Silakan hubungi admin untuk mendapatkan akses.', 'success');
+        }
+        
+        // Initialize header video
+        function initializeHeaderVideo() {
+            const video = document.getElementById('headerVideo');
+            const videoLoading = document.getElementById('headerVideoLoading');
+            
+            video.addEventListener('loadeddata', function() {
+                videoLoading.style.display = 'none';
+                
+                // Try to play the video
+                video.play().then(() => {
+                    console.log('Header video playing successfully');
+                }).catch(error => {
+                    console.log('Header video autoplay failed:', error);
+                    
+                    // Add click event to play video manually
+                    video.addEventListener('click', function playVideoOnClick() {
+                        video.play().then(() => {
+                            console.log('Header video started manually');
+                        }).catch(e => {
+                            console.log('Manual play also failed:', e);
+                        });
+                    });
+                });
+            });
+            
+            video.addEventListener('error', function(e) {
+                console.error('Header video error:', e);
+                videoLoading.textContent = 'Video unavailable';
+                videoLoading.style.background = 'var(--danger)';
+            });
+        }
+        
+        // Login function
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (users[username] && users[username].password === password) {
+                // Check if user account is expired
+                if (users[username].expiry !== 'Infinity') {
+                    const expiryDate = new Date(users[username].expiry);
+                    if (new Date() > expiryDate) {
+                        showNotification('Your account has expired!', 'error');
+                        return;
+                    }
+                }
+                
+                currentUser = username;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'flex';
+                
+                // Update user info in header
+                updateUserInterface();
+                
+                showNotification(`Welcome to rename.plus, ${users[username].displayName}!`, 'success');
+            } else {
+                showNotification('Invalid username or password!', 'error');
+            }
+        }
+
+        // Update user interface based on role
+        function updateUserInterface() {
+            const user = users[currentUser];
+            
+            document.getElementById('usernameDisplay').textContent = user.displayName;
+            document.getElementById('userRole').textContent = user.role === 'admin' ? 'Administrator' : 'User';
+            document.getElementById('userAvatar').textContent = user.displayName.charAt(0);
+            
+            // Show admin button only for admin users
+            if (user.role === 'admin') {
+                document.getElementById('adminBtn').style.display = 'flex';
+            } else {
+                document.getElementById('adminBtn').style.display = 'none';
+            }
+        }
+        
+        // Logout function
+        function logout() {
+            showNotification('Logged out successfully!', 'success');
+            
+            setTimeout(() => {
+                currentUser = null;
+                document.getElementById('mainApp').style.display = 'none';
+                document.getElementById('loginScreen').style.display = 'flex';
+                // Clear login fields
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+            }, 1000);
+        }
+        
+        // User Management Modal
+        function openUserModal() {
+            if (users[currentUser].role !== 'admin') {
+                showNotification('Only administrators can manage users!', 'error');
+                return;
+            }
+            
+            document.getElementById('userModal').style.display = 'block';
+            loadUserList();
+        }
+        
+        function closeUserModal() {
+            document.getElementById('userModal').style.display = 'none';
+        }
+        
+        // Load user list for admin
+        function loadUserList() {
+            const userList = document.getElementById('userList');
+            userList.innerHTML = '';
+            
+            for (const username in users) {
+                if (username !== currentUser) { // Don't show current user in the list
+                    const userItem = document.createElement('div');
+                    userItem.className = 'user-item';
+                    
+                    let expiryText = users[username].expiry === 'Infinity' ? 'Unlimited' : 
+                        `Expires: ${new Date(users[username].expiry).toLocaleDateString()}`;
+                    
+                    userItem.innerHTML = `
+                        <div class="user-detail">
+                            <div class="user-name">${username}</div>
+                            <div class="user-expiry">${users[username].displayName} • ${expiryText}</div>
+                        </div>
+                        <button class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="deleteUser('${username}')">Delete</button>
+                    `;
+                    
+                    userList.appendChild(userItem);
+                }
+            }
+        }
+        
+        // Create new user (Admin only)
+        function createNewUser() {
+            // Check if current user is admin
+            if (users[currentUser].role !== 'admin') {
+                showNotification('Only administrators can create new users!', 'error');
+                return;
+            }
+            
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            const duration = document.getElementById('userDuration').value;
+            
+            if (!username || !password) {
+                showNotification('Please enter both username and password!', 'warning');
+                return;
+            }
+            
+            if (users[username]) {
+                showNotification('Username already exists!', 'error');
+                return;
+            }
+            
+            // Calculate expiry date
+            let expiryDate;
+            if (duration === 'Infinity') {
+                expiryDate = 'Infinity';
+            } else {
+                expiryDate = new Date();
+                expiryDate.setMonth(expiryDate.getMonth() + parseInt(duration));
+                expiryDate = expiryDate.toISOString();
+            }
+            
+            // Add new user
+            users[username] = {
+                password: password,
+                role: 'user', // Always create as regular user
+                expiry: expiryDate,
+                displayName: username.split('@')[0] || username // Simple display name
+            };
+            
+            // Save to localStorage
+            saveUsers();
+            
+            // Update UI
+            loadUserList();
+            document.getElementById('newUsername').value = '';
+            document.getElementById('newPassword').value = '';
+            
+            showNotification(`User ${username} created successfully!`, 'success');
+        }
+        
+        // Delete user (Admin only)
+        function deleteUser(username) {
+            // Check if current user is admin
+            if (users[currentUser].role !== 'admin') {
+                showNotification('Only administrators can delete users!', 'error');
+                return;
+            }
+            
+            if (confirm(`Are you sure you want to delete user ${username}?`)) {
+                delete users[username];
+                saveUsers();
+                loadUserList();
+                showNotification(`User ${username} deleted successfully!`, 'success');
+            }
+        }
+        
+        // Fill example data
+        function fillExample() {
+            document.getElementById('oldText').value = 'example';
+            document.getElementById('newText').value = 'demo';
+            showNotification('Example data filled!', 'success');
+        }
+        
+        // Clear all inputs
+        function clearAll() {
+            document.getElementById('oldText').value = '';
+            document.getElementById('newText').value = '';
+            document.getElementById('fileInfo').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('downloadSection').style.display = 'none';
+            showNotification('All fields cleared!', 'success');
+        }
+        
+        // Show help
+        function showHelp() {
+            showNotification('Check the browser console for detailed help information!', 'info');
+            console.log('rename.plus Help Guide:\n1. Enter the text you want to replace\n2. Enter the replacement text\n3. Upload a ZIP file\n4. Configure rename options\n5. Click "Process ZIP File" to start\n6. Download your renamed files');
+        }
+        
+        // Toggle advanced options
+        function toggleAdvancedOptions() {
+            const content = document.getElementById('advancedContent');
+            const arrow = document.getElementById('advancedArrow');
+            
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                arrow.textContent = '▼';
+            } else {
+                content.classList.add('open');
+                arrow.textContent = '▲';
+            }
+        }
+        
+        // Toggle pattern options
+        function togglePatternOptions() {
+            const patternOptions = document.getElementById('patternOptions');
+            const usePattern = document.getElementById('usePattern');
+            
+            if (usePattern.checked) {
+                patternOptions.style.display = 'block';
+            } else {
+                patternOptions.style.display = 'none';
+            }
+        }
+        
+        // Initialize file upload functionality
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        
+        dropZone.addEventListener('click', () => fileInput.click());
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+        
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            
+            const files = Array.from(e.dataTransfer.files);
+            if (files.length > 0 && isZipFile(files[0])) {
+                handleZipFile(files[0]);
+            } else {
+                showNotification('Please upload a valid ZIP file!', 'error');
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0 && isZipFile(e.target.files[0])) {
+                handleZipFile(e.target.files[0]);
+            } else {
+                showNotification('Please upload a valid ZIP file!', 'error');
+            }
+        });
+        
+        function isZipFile(file) {
+            return file.name.match(/\.(zip|rar|7z)$/i) || 
+                   file.type === 'application/zip' || 
+                   file.type === 'application/x-zip-compressed';
+        }
+        
+        async function handleZipFile(file) {
+            originalZipFile = file;
+            document.getElementById('loading').style.display = 'block';
+            
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                zip = await JSZip.loadAsync(arrayBuffer);
+                
+                displayZipContents();
+                document.getElementById('fileInfo').style.display = 'block';
+                showNotification('ZIP file loaded successfully!', 'success');
+            } catch (error) {
+                console.error('Error loading ZIP:', error);
+                showNotification('Failed to load ZIP file. Please make sure the file is not corrupted.', 'error');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        function displayZipContents() {
+            const fileList = document.getElementById('fileList');
+            fileList.style.display = 'block';
+            fileList.innerHTML = '';
+            
+            let fileCount = 0;
+            let folderCount = 0;
+            
+            zip.forEach((relativePath, file) => {
+                const div = document.createElement('div');
+                div.className = 'file-item';
+                
+                if (file.dir) {
+                    folderCount++;
+                    div.innerHTML = `
+                        <div>📁 ${relativePath}</div>
+                        <div>Folder</div>
+                    `;
+                } else {
+                    fileCount++;
+                    div.innerHTML = `
+                        <div>📄 ${relativePath}</div>
+                        <div>${formatFileSize(file._data.uncompressedSize)}</div>
+                    `;
+                }
+                
+                fileList.appendChild(div);
+            });
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Check if file is binary
+        function isBinaryFile(filename) {
+            const binaryExtensions = [
+                '.exe', '.dll', '.bin', '.jpg', '.jpeg', '.png', '.gif', '.bmp',
+                '.ico', '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx',
+                '.zip', '.rar', '.7z', '.tar', '.gz', '.mp3', '.mp4', '.avi', '.mkv',
+                '.iso', '.img', '.ttf', '.otf', '.woff', '.woff2'
+            ];
+            
+            return binaryExtensions.some(ext => filename.toLowerCase().endsWith(ext));
+        }
+        
+        // Check if file is text-based and should be processed
+        function shouldProcessFileContent(filename) {
+            const textExtensions = [
+                '.txt', '.md', '.js', '.html', '.css', '.json', '.xml', '.yml', '.yaml',
+                '.php', '.py', '.java', '.cpp', '.c', '.h', '.cs', '.rb', '.go', '.rs',
+                '.ts', '.jsx', '.tsx', '.vue', '.svelte', '.env', '.config', '.ini',
+                '.conf', '.properties', '.sql', '.sh', '.bat', '.ps1', '.gitignore',
+                '.dockerfile', '.editorconfig', '.eslintrc', '.prettierrc'
+            ];
+            
+            return textExtensions.some(ext => filename.toLowerCase().endsWith(ext));
+        }
+        
+        // Protect GitHub links in content
+        function protectGitHubLinks(content) {
+            if (!document.getElementById('protectGitHub').checked) {
+                return content;
+            }
+            
+            // Protect various GitHub URL patterns
+            const githubPatterns = [
+                /https?:\/\/github\.com\/[^\s<>"']+/gi,
+                /https?:\/\/raw\.githubusercontent\.com\/[^\s<>"']+/gi,
+                /https?:\/\/gist\.github\.com\/[^\s<>"']+/gi
+            ];
+            
+            let protectedContent = content;
+            githubPatterns.forEach(pattern => {
+                protectedContent = protectedContent.replace(pattern, match => {
+                    return `[PROTECTED_GITHUB_LINK:${Buffer.from(match).toString('base64')}]`;
+                });
+            });
+            
+            return protectedContent;
+        }
+        
+        // Restore GitHub links after processing
+        function restoreGitHubLinks(content) {
+            const protectedPattern = /\[PROTECTED_GITHUB_LINK:([^\]]+)\]/g;
+            return content.replace(protectedPattern, (match, base64) => {
+                return Buffer.from(base64, 'base64').toString();
+            });
+        }
+        
+        // Generate new filename based on pattern
+        function generateNewFilename(originalName, index) {
+            const usePattern = document.getElementById('usePattern').checked;
+            const pattern = document.getElementById('namePattern').value;
+            
+            if (!usePattern || !pattern) {
+                return originalName;
+            }
+            
+            const now = new Date();
+            const replacements = {
+                '{num}': String(index).padStart(3, '0'),
+                '{date}': now.toISOString().split('T')[0],
+                '{time}': now.toTimeString().split(' ')[0].replace(/:/g, '-'),
+                '{original}': originalName.replace(/\.[^/.]+$/, "") // Remove extension
+            };
+            
+            let newName = pattern;
+            for (const [key, value] of Object.entries(replacements)) {
+                newName = newName.replace(new RegExp(key, 'g'), value);
+            }
+            
+            // Preserve file extension
+            const extension = originalName.includes('.') ? originalName.split('.').pop() : '';
+            return extension ? `${newName}.${extension}` : newName;
+        }
+        
+        // Process ZIP file function - REAL IMPLEMENTATION
+        async function processZipFile() {
+            const oldText = document.getElementById('oldText').value;
+            const newText = document.getElementById('newText').value;
+            
+            if (!oldText) {
+                showNotification('Please enter text to replace!', 'warning');
+                return;
+            }
+            
+            if (!zip) {
+                showNotification('Please upload a ZIP file first!', 'warning');
+                return;
+            }
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('downloadSection').style.display = 'none';
+            
+            try {
+                // Create new ZIP instance for processed files
+                processedZip = new JSZip();
+                
+                const stats = {
+                    filesRenamed: 0,
+                    foldersRenamed: 0,
+                    contentChanged: 0,
+                    githubProtected: 0,
+                    filesSkipped: 0,
+                    errors: 0
+                };
+                
+                const results = [];
+                let fileIndex = 0;
+                
+                // Process each file in the ZIP
+                for (const [relativePath, file] of Object.entries(zip.files)) {
+                    if (file.dir) {
+                        // Process folder names
+                        let newPath = relativePath;
+                        if (document.getElementById('renameFolders').checked) {
+                            const caseSensitive = document.getElementById('caseSensitive').checked;
+                            const regex = new RegExp(
+                                caseSensitive ? oldText : oldText, 
+                                caseSensitive ? 'g' : 'gi'
+                            );
+                            
+                            if (regex.test(relativePath)) {
+                                newPath = relativePath.replace(regex, newText);
+                                stats.foldersRenamed++;
+                                results.push({
+                                    type: 'success',
+                                    message: `📁 ${relativePath} → ${newPath}`
+                                });
+                            }
+                        }
+                        
+                        // Add folder to new ZIP
+                        processedZip.folder(newPath);
+                    } else {
+                        // Process file names and content
+                        fileIndex++;
+                        let newPath = relativePath;
+                        let fileContent = null;
+                        
+                        try {
+                            // Get file content
+                            const content = await file.async('uint8array');
+                            
+                            // Check file size limit
+                            const maxSize = parseInt(document.getElementById('maxFileSize').value) * 1024 * 1024;
+                            if (content.length > maxSize) {
+                                stats.filesSkipped++;
+                                results.push({
+                                    type: 'warning',
+                                    message: `📄 ${relativePath} [Skipped: File too large]`
+                                });
+                                continue;
+                            }
+                            
+                            // Check if file is binary
+                            const isBinary = document.getElementById('skipBinary').checked && isBinaryFile(relativePath);
+                            
+                            if (!isBinary) {
+                                // Process file name
+                                if (document.getElementById('renameFiles').checked) {
+                                    const caseSensitive = document.getElementById('caseSensitive').checked;
+                                    const regex = new RegExp(
+                                        caseSensitive ? oldText : oldText, 
+                                        caseSensitive ? 'g' : 'gi'
+                                    );
+                                    
+                                    if (regex.test(relativePath)) {
+                                        newPath = relativePath.replace(regex, newText);
+                                        stats.filesRenamed++;
+                                        results.push({
+                                            type: 'success',
+                                            message: `📄 ${relativePath} → ${newPath}`
+                                        });
+                                    } else {
+                                        // Apply naming pattern if no text replacement occurred
+                                        newPath = generateNewFilename(relativePath, fileIndex);
+                                        if (newPath !== relativePath) {
+                                            stats.filesRenamed++;
+                                            results.push({
+                                                type: 'success',
+                                                message: `📄 ${relativePath} → ${newPath} (Pattern)`
+                                            });
+                                        }
+                                    }
+                                }
+                                
+                                // Process file content for text files
+                                if (document.getElementById('renameContent').checked && shouldProcessFileContent(relativePath)) {
+                                    const textContent = new TextDecoder().decode(content);
+                                    let processedContent = textContent;
+                                    
+                                    // Protect GitHub links first
+                                    processedContent = protectGitHubLinks(processedContent);
+                                    if (processedContent !== textContent) {
+                                        stats.githubProtected++;
+                                    }
+                                    
+                                    // Perform text replacement
+                                    const caseSensitive = document.getElementById('caseSensitive').checked;
+                                    const regex = new RegExp(
+                                        caseSensitive ? oldText : oldText, 
+                                        caseSensitive ? 'g' : 'gi'
+                                    );
+                                    
+                                    if (regex.test(processedContent)) {
+                                        processedContent = processedContent.replace(regex, newText);
+                                        stats.contentChanged++;
+                                        results.push({
+                                            type: 'info',
+                                            message: `📄 ${newPath} [Content changed]`
+                                        });
+                                    }
+                                    
+                                    // Restore GitHub links
+                                    processedContent = restoreGitHubLinks(processedContent);
+                                    
+                                    fileContent = new TextEncoder().encode(processedContent);
+                                } else {
+                                    fileContent = content;
+                                }
+                            } else {
+                                fileContent = content;
+                                results.push({
+                                    type: 'warning',
+                                    message: `📄 ${relativePath} [Skipped: Binary file]`
+                                });
+                            }
+                            
+                            // Add file to processed ZIP
+                            processedZip.file(newPath, fileContent);
+                            
+                        } catch (error) {
+                            console.error(`Error processing file ${relativePath}:`, error);
+                            stats.errors++;
+                            results.push({
+                                type: 'error',
+                                message: `📄 ${relativePath} [Error: ${error.message}]`
+                            });
+                            
+                            // Add original file as fallback
+                            const originalContent = await file.async('uint8array');
+                            processedZip.file(relativePath, originalContent);
+                        }
+                    }
+                }
+                
+                // Display results
+                displayResults(stats, results);
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('downloadSection').style.display = 'block';
+                
+                showNotification('ZIP file processed successfully! Files are ready for download.', 'success');
+                
+            } catch (error) {
+                console.error('Error processing ZIP:', error);
+                showNotification('Failed to process ZIP file: ' + error.message, 'error');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        // Display processing results
+        function displayResults(stats, results) {
+            const statsElement = document.getElementById('stats');
+            const resultsContent = document.getElementById('resultsContent');
+            
+            // Update statistics
+            statsElement.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${stats.filesRenamed}</div>
+                    <div class="stat-label">Files Renamed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.foldersRenamed}</div>
+                    <div class="stat-label">Folders Renamed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.contentChanged}</div>
+                    <div class="stat-label">Content Changed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.githubProtected}</div>
+                    <div class="stat-label">GitHub Protected</div>
+                </div>
+            `;
+            
+            // Display individual results
+            resultsContent.innerHTML = '';
+            results.forEach(result => {
+                const div = document.createElement('div');
+                div.className = `result-item ${result.type}`;
+                div.textContent = result.message;
+                resultsContent.appendChild(div);
+            });
+        }
+        
+        // Download processed ZIP - REAL IMPLEMENTATION
+        async function downloadProcessedZip() {
+            if (!processedZip) {
+                showNotification('No processed files available for download!', 'error');
+                return;
+            }
+            
+            try {
+                showNotification('Generating download...', 'success');
+                
+                // Generate ZIP file
+                const content = await processedZip.generateAsync({
+                    type: 'blob',
+                    compression: 'DEFLATE',
+                    compressionOptions: { level: 6 }
+                });
+                
+                // Create download link
+                const url = URL.createObjectURL(content);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `renamed_${originalZipFile.name || 'files.zip'}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showNotification('Download completed! Check your downloads folder.', 'success');
+            } catch (error) {
+                console.error('Error downloading ZIP:', error);
+                showNotification('Failed to generate download: ' + error.message, 'error');
+            }
+        }
+
+        // Initialize header video and button sounds when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeHeaderVideo();
+            initializeButtonSounds();
+            initializeBackgroundMusic();
+        });
+    </script>
+</body>
+</html>
